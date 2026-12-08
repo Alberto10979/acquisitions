@@ -2,7 +2,7 @@ import logger from '#config/logger.js';
 import { signupSchema, signInSchema } from '#validations/auth.validation.js';
 import { formatValidationError } from '#utils/format.js';
 import { authenticateUser, createUser } from '#services/auth.service.js';
-import { jwttoken } from '#utils/jwt.js';
+import { jwttoken, requireJwtSecret } from '#utils/jwt.js';
 import { cookies } from '#utils/cookies.js';
 
 
@@ -17,11 +17,10 @@ export const signup = async (req, res, next) => {
       });
     }
 
-    const { name, email, password, role } = validationResult.data;
+    const { name, email, password } = validationResult.data;
 
-   
-
-    const user= await createUser({name,email,password,role}) ;
+    requireJwtSecret();
+    const user= await createUser({ name, email, password }) ;
     const token =jwttoken.sign({id:user.id,email:user.email,role:user.role});
     cookies.set(res, 'token', token);
 
@@ -38,7 +37,7 @@ export const signup = async (req, res, next) => {
   } catch (e) {
     logger.error('Signup error', e);
 
-    if (e.message === 'User with this email already exists') {
+    if (e.message === 'User with this email already exists' || e.code === '23505' || e.cause?.code === '23505') {
       return res.status(409).json({ error: 'Email already exist' });
     }
 

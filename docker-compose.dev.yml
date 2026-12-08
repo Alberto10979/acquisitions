@@ -11,7 +11,7 @@ services:
       NEON_LOCAL_HTTP_ENDPOINT: http://neon-local:5432/sql
       ARCJET_KEY: ${ARCJET_KEY:?Set ARCJET_KEY in .env.development}
       ARCJET_ENV: development
-      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.development}
     ports:
       - '127.0.0.1:${APP_PORT:-3000}:3000'
     volumes:

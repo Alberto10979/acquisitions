@@ -4,8 +4,8 @@ import{neon,neonConfig} from '@neondatabase/serverless';
 
 import {drizzle} from 'drizzle-orm/neon-http';
 
-if (process.env.NODE_ENV === 'development' ){
-    neonConfig.fetchEndpoint='http://neon-local:5432/sql';
+if (process.env.NODE_ENV === 'development' && process.env.NEON_LOCAL_HTTP_ENDPOINT) {
+    neonConfig.fetchEndpoint = process.env.NEON_LOCAL_HTTP_ENDPOINT;
     neonConfig.useSecureWebSocket= false;
     neonConfig.poolQueryViaFetch= true;
     

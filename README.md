@@ -23,7 +23,7 @@ a local configuration.
 cp -n .env.development.example .env.development
 ```
 
-Set `NEON_API_KEY`, `NEON_PROJECT_ID`, `PARENT_BRANCH_ID`, and `ARCJET_KEY` in
+Set `NEON_API_KEY`, `NEON_PROJECT_ID`, `PARENT_BRANCH_ID`, `ARCJET_KEY`, and a random `JWT_SECRET` in
 `.env.development`. Use a parent branch with development or test data. Replace
 `neondb` in `NEON_LOCAL_DATABASE_URL` if the parent uses a different database.
 Compose maps that URL to the app's `DATABASE_URL`. The app's Neon HTTP driver
