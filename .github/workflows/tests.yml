@@ -1,0 +1,63 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20.x'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Jest
+        id: jest
+        env:
+          NODE_ENV: test
+          NODE_OPTIONS: --experimental-vm-modules
+          # Route tests initialize the database client without querying it.
+          DATABASE_URL: postgresql://test:test@localhost:5432/acquisitions_test
+        run: npm test
+
+      - name: Annotate Jest failure
+        if: ${{ failure() && steps.jest.outcome == 'failure' }}
+        run: echo '::error title=Jest tests failed::See the Run Jest step log for the failed tests and assertion details.'
+
+      - name: Upload coverage
+        id: coverage
+        if: ${{ !cancelled() && (steps.jest.outcome == 'success' || steps.jest.outcome == 'failure') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Summarize tests
+        if: ${{ !cancelled() }}
+        env:
+          TEST_OUTCOME: ${{ steps.jest.outcome }}
+          COVERAGE_URL: ${{ steps.coverage.outputs.artifact-url }}
+        run: |
+          {
+            echo '## Jest results'
+            printf '\nTest step outcome: **%s**\n\n' "${TEST_OUTCOME:-skipped}"
+            if [[ -n "$COVERAGE_URL" ]]; then
+              printf '[Download coverage report](%s) (retained for 30 days)\n' "$COVERAGE_URL"
+            else
+              echo 'No coverage artifact was uploaded.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

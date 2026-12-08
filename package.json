@@ -5,6 +5,7 @@
   "type": "module",
   "main": "index.js",
   "imports": {
+    "#src/*":"./src/*",
     "#config/*": "./src/config/*",
     "#controllers/*": "./src/controllers/*",
     "#models/*": "./src/models/*",
@@ -23,8 +24,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "dev:docker":"sh ./scripts/dev.sh",
-    "prod:docker":"sh ./scripts/prod.sh"
+    "dev:docker": "sh ./scripts/dev.sh",
+    "prod:docker": "sh ./scripts/prod.sh",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest"
   },
   "repository": {
     "type": "git",
@@ -61,7 +63,9 @@
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
+    "jest": "^30.5.2",
     "pg": "^8.23.1",
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.2",
+    "supertest": "^7.3.2"
   }
 }
