@@ -5,7 +5,6 @@ import { authenticateUser, createUser } from '#services/auth.service.js';
 import { jwttoken, requireJwtSecret } from '#utils/jwt.js';
 import { cookies } from '#utils/cookies.js';
 
-
 export const signup = async (req, res, next) => {
   try {
     const validationResult = signupSchema.safeParse(req.body);
@@ -20,8 +19,12 @@ export const signup = async (req, res, next) => {
     const { name, email, password } = validationResult.data;
 
     requireJwtSecret();
-    const user= await createUser({ name, email, password }) ;
-    const token =jwttoken.sign({id:user.id,email:user.email,role:user.role});
+    const user = await createUser({ name, email, password });
+    const token = jwttoken.sign({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
     cookies.set(res, 'token', token);
 
     logger.info(`User registered successfully: ${email}`);
@@ -37,7 +40,11 @@ export const signup = async (req, res, next) => {
   } catch (e) {
     logger.error('Signup error', e);
 
-    if (e.message === 'User with this email already exists' || e.code === '23505' || e.cause?.code === '23505') {
+    if (
+      e.message === 'User with this email already exists' ||
+      e.code === '23505' ||
+      e.cause?.code === '23505'
+    ) {
       return res.status(409).json({ error: 'Email already exist' });
     }
 

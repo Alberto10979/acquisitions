@@ -24,12 +24,17 @@ export function getAllUsers() {
 }
 
 export async function getUserById(id) {
-  const [user] = await db.select(userFields).from(users).where(eq(users.id, id)).limit(1);
+  const [user] = await db
+    .select(userFields)
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
   return user;
 }
 
 export async function updateUser(id, { name, email, password, role }) {
-  const passwordHash = password === undefined ? undefined : await hashPassword(password);
+  const passwordHash =
+    password === undefined ? undefined : await hashPassword(password);
   const [user] = await db
     .update(users)
     .set({ name, email, password: passwordHash, role, updated_at: new Date() })
@@ -41,6 +46,9 @@ export async function updateUser(id, { name, email, password, role }) {
 }
 
 export async function deleteUser(id) {
-  const [deletedUser] = await db.delete(users).where(eq(users.id, id)).returning({ id: users.id });
+  const [deletedUser] = await db
+    .delete(users)
+    .where(eq(users.id, id))
+    .returning({ id: users.id });
   if (!deletedUser) throw new UserNotFoundError();
 }

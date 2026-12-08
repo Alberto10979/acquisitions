@@ -7,10 +7,11 @@ export function requireJwtSecret() {
 }
 
 export const jwttoken = {
-  sign: (payload) =>
+  sign: payload =>
     jwt.sign(payload, requireJwtSecret(), {
       algorithm: 'HS256',
       expiresIn: process.env.JWT_EXPIRES_IN || '1d',
     }),
-  verify: (token) => jwt.verify(token, requireJwtSecret(), { algorithms: ['HS256'] }),
+  verify: token =>
+    jwt.verify(token, requireJwtSecret(), { algorithms: ['HS256'] }),
 };

@@ -1,7 +1,10 @@
 import logger from '#config/logger.js';
 import * as users from '#services/users.service.js';
 import { formatValidationError } from '#utils/format.js';
-import { updateUserSchema, userIdSchema } from '#validations/users.validation.js';
+import {
+  updateUserSchema,
+  userIdSchema,
+} from '#validations/users.validation.js';
 
 function validationFailed(res, result) {
   return res.status(400).json({
@@ -14,7 +17,11 @@ export async function fetchAllUsers(req, res, next) {
   try {
     const allUsers = await users.getAllUsers();
     logger.info('Retrieved users', { count: allUsers.length });
-    res.json({ message: 'Successfully retrieved users', users: allUsers, count: allUsers.length });
+    res.json({
+      message: 'Successfully retrieved users',
+      users: allUsers,
+      count: allUsers.length,
+    });
   } catch (error) {
     logger.error('Failed to retrieve users');
     next(error);
@@ -51,7 +58,9 @@ export async function updateUser(req, res, next) {
     return res.status(403).json({ error: 'Only admins can change roles' });
   }
   if (actor.id !== id && Object.keys(profile).length > 0) {
-    return res.status(403).json({ error: 'You can only update your own profile' });
+    return res
+      .status(403)
+      .json({ error: 'You can only update your own profile' });
   }
 
   try {
@@ -78,7 +87,9 @@ export async function deleteUser(req, res, next) {
   const actor = req.user;
   if (!actor) return res.status(401).json({ error: 'Authentication required' });
   if (actor.id !== id && actor.role !== 'admin') {
-    return res.status(403).json({ error: 'You can only delete your own account' });
+    return res
+      .status(403)
+      .json({ error: 'You can only delete your own account' });
   }
 
   try {

@@ -12,7 +12,11 @@ export default async function authenticate(req, res, next) {
     return res.status(401).json({ error: 'Invalid or expired session' });
   }
 
-  if (!Number.isInteger(payload?.id) || payload.id < 1 || payload.id > 2147483647) {
+  if (
+    !Number.isInteger(payload?.id) ||
+    payload.id < 1 ||
+    payload.id > 2147483647
+  ) {
     return res.status(401).json({ error: 'Invalid session' });
   }
 

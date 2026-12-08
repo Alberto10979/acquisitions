@@ -7,6 +7,6 @@ services:
     restart: unless-stopped
     env_file:
       - .env.production
-      
+
     ports:
       - '${APP_PORT:-3000}:3000'

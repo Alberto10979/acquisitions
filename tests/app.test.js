@@ -19,7 +19,10 @@ describe('API Endpoints', () => {
   it('GET /api returns the API message', async () => {
     const response = await request(app).get('/api').expect(200);
 
-    expect(response.body).toHaveProperty('message', 'Acquisitions API is running');
+    expect(response.body).toHaveProperty(
+      'message',
+      'Acquisitions API is running'
+    );
   });
 
   it('returns 404 for an unknown route', async () => {
