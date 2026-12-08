@@ -1,0 +1,37 @@
+services:
+  app:
+    build:
+      context: .
+      target: development
+    init: true
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: ${NEON_LOCAL_DATABASE_URL:?Set NEON_LOCAL_DATABASE_URL in .env.development}
+      NEON_LOCAL_HTTP_ENDPOINT: http://neon-local:5432/sql
+      ARCJET_KEY: ${ARCJET_KEY:?Set ARCJET_KEY in .env.development}
+      ARCJET_ENV: development
+      JWT_SECRET: ${JWT_SECRET:-}
+    ports:
+      - '127.0.0.1:${APP_PORT:-3000}:3000'
+    volumes:
+      - ./src:/app/src:ro
+      - ./drizzle:/app/drizzle:ro
+    depends_on:
+      neon-local:
+        condition: service_healthy
+
+  neon-local:
+    image: neondatabase/neon_local:latest
+    environment:
+      NEON_API_KEY: ${NEON_API_KEY:?Set NEON_API_KEY in .env.development}
+      NEON_PROJECT_ID: ${NEON_PROJECT_ID:?Set NEON_PROJECT_ID in .env.development}
+      PARENT_BRANCH_ID: ${PARENT_BRANCH_ID:?Set PARENT_BRANCH_ID in .env.development}
+      DELETE_BRANCH: 'true'
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-p', '5432', '-U', 'neon']
+      interval: 3s
+      timeout: 2s
+      retries: 30
+      start_period: 10s
+    stop_grace_period: 30s
